@@ -31,7 +31,7 @@
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="brand"><b>ONE WAY</b><span>POWERED BY MALEK MOHAMMED</span></div>
+<div id="brand"><b>ONE WAY</b><span>POWERED BY MALEK MOHAMMED</span><span>MOHAMMED HAMED &middot; CEO</span></div>
 <button id="skip" type="button">تخطي</button>
 <div id="card">
   <div class="pin"></div>
@@ -86,7 +86,7 @@ function plane(x,y,ang,s){
   cx.restore();
 }
 function beatMap(u){
-  var mw=Math.min(W*0.78,320),mh=mw*0.95;
+  var mw=Math.min(W*0.94,360),mh=mw*0.95;
   var ox=(W-mw)/2, oy=H*0.5-mh*0.55;
   function P(p){return [ox+p[0]*mw,oy+p[1]*mh];}
   cx.beginPath();
@@ -103,7 +103,7 @@ function beatMap(u){
   cx.strokeStyle='rgba(120,190,255,.5)';cx.lineWidth=2;cx.stroke();
   /* route */
   var s0=P([.42,.30]);
-  var ex=lerp(s0[0]-90,s0[0]+W*0.75,u), ey=lerp(s0[1]+70,s0[1]-H*0.55,u);
+  var ex=lerp(s0[0],s0[0]+W*0.85,u), ey=lerp(s0[1],s0[1]-H*0.42,u);
   cx.setLineDash([7,7]);
   cx.beginPath();cx.moveTo(s0[0],s0[1]);
   cx.quadraticCurveTo(lerp(s0[0],ex,0.55),lerp(s0[1],ey,0.55)+40,ex,ey);
@@ -115,7 +115,7 @@ function beatMap(u){
 
 /* ---------- beat 2: truck tracked from the drone ---------- */
 function beatTruck(u){
-  var gy=H*0.66;
+  var gy=H*0.60;
   var g=cx.createLinearGradient(0,gy-40,0,H);
   g.addColorStop(0,'#13294f');g.addColorStop(1,'#0b1830');
   cx.fillStyle=g;cx.fillRect(0,gy-40,W,H-gy+40);
@@ -124,21 +124,21 @@ function beatTruck(u){
   var off=(u*W*1.6)%60;
   cx.strokeStyle='rgba(255,255,255,.28)';cx.lineWidth=3;
   for(var x=-60+off;x<W+60;x+=60){cx.beginPath();cx.moveTo(x,gy+26);cx.lineTo(x+26,gy+26);cx.stroke();}
-  var tx=lerp(-140,W*0.52,u),ty=gy-8;
+  var tx=lerp(W*0.06,W*0.52,u),ty=gy-8;
   /* shadow */
   cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();
-  cx.ellipse(tx+46,ty+6,64,10,0,0,7);cx.fill();
+  cx.ellipse(tx+70,ty+8,86,12,0,0,7);cx.fill();
   /* container */
-  cx.fillStyle='#d8b45a';cx.fillRect(tx,ty-58,92,44);
+  cx.fillStyle='#d8b45a';cx.fillRect(tx,ty-76,118,58);
   cx.fillStyle='rgba(0,0,0,.18)';
-  for(var i=1;i<6;i++)cx.fillRect(tx+i*15,ty-56,2,40);
+  for(var i=1;i<7;i++)cx.fillRect(tx+i*17,ty-73,2,52);
   /* cab */
-  cx.fillStyle='#e8eefb';cx.fillRect(tx+92,ty-42,40,28);
-  cx.fillStyle='#1b3b6b';cx.fillRect(tx+100,ty-38,22,14);
+  cx.fillStyle='#e8eefb';cx.fillRect(tx+118,ty-54,52,36);
+  cx.fillStyle='#1b3b6b';cx.fillRect(tx+128,ty-49,28,18);
   /* wheels */
   cx.fillStyle='#0b1224';
-  [[22,0],[52,0],[112,0]].forEach(function(w){
-    cx.beginPath();cx.arc(tx+w[0],ty-6,9,0,7);cx.fill();
+  [[28,0],[68,0],[146,0]].forEach(function(w){
+    cx.beginPath();cx.arc(tx+w[0],ty-6,12,0,7);cx.fill();
   });
   /* drone tracking HUD */
   var bw=150,bh=78,bx=tx+36-bw/2,by=ty-38-bh/2;
@@ -174,8 +174,8 @@ function beatShips(u){
     for(var x=0;x<=W;x+=18){var yy=y+Math.sin((x+ph)/34+i)*3;x?cx.lineTo(x,yy):cx.moveTo(x,yy);}
     cx.stroke();
   }
-  ship(lerp(-120,W*0.55,u),sy+56,1.05,false);
-  ship(lerp(W+140,W*0.78,u),sy+110,0.7,true);
+  ship(lerp(W*0.10,W*0.60,u),sy+62,1.25,false);
+  ship(lerp(W+120,W*0.86,u),sy+124,0.85,true);
   cx.strokeStyle='rgba(216,180,90,.45)';cx.lineWidth=2;
   cx.beginPath();cx.moveTo(0,sy);cx.lineTo(W,sy);cx.stroke();
 }
@@ -217,13 +217,13 @@ function globe(cxx,cyy,r,u){
   return [ex,ey];
 }
 function beatGlobe(u){
-  var r=Math.min(W,H)*0.33;
-  globe(W/2,H*0.46,r,u);
+  var r=Math.min(W,H)*0.36;
+  globe(W/2,H*0.45,r,u);
 }
 
 /* ---------- beat 5: hard zoom into Egypt ---------- */
 function beatZoom(u){
-  var r=Math.min(W,H)*0.33, cxx=W/2, cyy=H*0.46;
+  var r=Math.min(W,H)*0.36, cxx=W/2, cyy=H*0.45;
   var ex=cxx+r*0.30, ey=cyy+r*0.06;
   var s=1+Math.pow(u,2.2)*7;
   cx.save();
