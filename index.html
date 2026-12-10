@@ -146,7 +146,8 @@ footer .credit{margin-top:6px;color:var(--gd);font:800 10px/1.6 "Cairo",sans-ser
   var sig=document.getElementById('sig');
   function finish(){ if(done)return; done=true;
     glc.classList.add('off'); skipBtn.classList.remove('on'); pin.classList.add('on');
-    site.classList.add('on'); setTimeout(function(){ sig.style.opacity=0; },900); try{localStorage.setItem('ow_intro_seen_v1','1');}catch(e){}
+    site.classList.add('on'); setTimeout(function(){ sig.style.opacity=0; },900);
+    setTimeout(function(){ pin.style.opacity='0'; },1500); try{localStorage.setItem('ow_intro_seen_v1','1');}catch(e){}
     setTimeout(function(){ if(renderer){renderer.dispose(); renderer=null;} glc.style.display='none'; },700);
   }
   if(reduce||slow||seen||!window.THREE){ document.getElementById('sig').style.display='none'; finish(); return; }
