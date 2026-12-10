@@ -175,7 +175,7 @@ function beatShips(u){
     cx.stroke();
   }
   ship(lerp(W*0.10,W*0.60,u),sy+62,1.25,false);
-  ship(lerp(W+120,W*0.86,u),sy+124,0.85,true);
+  ship(lerp(W*0.96,W*0.80,u),sy+124,0.85,true);
   cx.strokeStyle='rgba(216,180,90,.45)';cx.lineWidth=2;
   cx.beginPath();cx.moveTo(0,sy);cx.lineTo(W,sy);cx.stroke();
 }
@@ -340,9 +340,12 @@ size();
 addEventListener('resize',function(){size();draw(frozen!==null?frozen:now());});
 
 var t0=null,now=function(){return performance.now()-t0;};
+window.addEventListener('error',function(){
+  try{card.classList.add('on');draw(TOTAL);}catch(e){}
+});
 function frame(ts){
   if(t0===null)t0=ts;
-  draw(now());
+  try{draw(now());}catch(e){card.classList.add('on');try{draw(TOTAL);}catch(e2){}}
   if(now()<TOTAL+900)requestAnimationFrame(frame);
 }
 skipBtn.addEventListener('click',function(){
