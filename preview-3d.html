@@ -89,6 +89,7 @@ var T_CLOUD=TX+'mrdoob/three.js@r137/examples/textures/planets/earth_clouds_1024
 /* ---------------- SPACE: earth + aircraft ---------------- */
 var space=new R.Scene();
 space.add(sun,fill,amb);
+space.background=new R.Color(0x05080f);
 space.fog=new R.FogExp2(0x05080f,0.00018);
 
 var ER=100;
@@ -158,7 +159,8 @@ space.add(plane);
 
 /* ---------------- GROUND: truck on the road ---------------- */
 var ground=new R.Scene();
-ground.fog=new R.Fog(0x0a1424,60,320);
+ground.fog=new R.Fog(0x152a44,60,320);
+ground.background=new R.Color(0x152a44);
 var gsun=sun.clone();gsun.position.set(40,60,30);ground.add(gsun,new R.HemisphereLight(0x9dc4ff,0x0a1424,0.5),new R.AmbientLight(0x223355,0.45));
 
 var roadMat=new R.MeshStandardMaterial({color:0x171b21,roughness:0.94,metalness:0.05});
@@ -210,7 +212,8 @@ var truck=makeTruck();truck.position.set(0,0,0);ground.add(truck);
 
 /* ---------------- SEA: container ship ---------------- */
 var sea=new R.Scene();
-sea.fog=new R.Fog(0x0a1a2c,180,900);
+sea.fog=new R.Fog(0x123049,180,900);
+sea.background=new R.Color(0x123049);
 sea.add(new R.HemisphereLight(0xbcd6ff,0x0a1a2c,1.15),new R.AmbientLight(0x2b4058,0.85));
 var ssun=new R.DirectionalLight(0xfff0d8,2.4);ssun.position.set(60,70,20);sea.add(ssun);
 
@@ -286,7 +289,8 @@ var bowFoam=wake(30,0.35,0,.7,.55,.5);
 
 /* ---------------- CITY: street + the window that lights up ---------------- */
 var city=new R.Scene();
-city.fog=new R.Fog(0x0b1526,25,190);
+city.fog=new R.Fog(0x152438,25,190);
+city.background=new R.Color(0x152438);
 city.add(new R.HemisphereLight(0x9ec0ff,0x0a1424,0.55),new R.AmbientLight(0x223355,0.5));
 var csun=new R.DirectionalLight(0xffe9c4,2.6);csun.position.set(-40,70,50);csun.castShadow=true;
 csun.shadow.mapSize.set(1024,1024);
