@@ -27,6 +27,8 @@
   #card .st{color:#e2c273;font-size:10px;letter-spacing:.26em;margin-bottom:7px}
   #card .ad{font-size:17px;font-weight:700;margin-bottom:5px}
   #card .sub{font-size:11.5px;opacity:.72;line-height:1.5}
+  #vig{position:fixed;inset:0;z-index:3;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 38%,rgba(0,0,0,.55) 100%)}
   #cred{position:fixed;left:12px;bottom:8px;font-size:8px;letter-spacing:.06em;opacity:.35;z-index:4}
 </style>
 </head>
@@ -39,6 +41,7 @@
   <div class="ad">20 شارع محمود غنيم</div>
   <div class="sub">الحي السادس، مدينة نصر، القاهرة</div>
 </div>
+<div id="vig"></div>
 <div id="cred">Earth imagery: NASA Blue Marble</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.137.5/build/three.min.js"></script>
 <script>
@@ -48,7 +51,7 @@ var R=THREE;
 var card=document.getElementById('card'),skipBtn=document.getElementById('skip');
 var W=window.innerWidth,H=window.innerHeight;
 
-var renderer=new R.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+var renderer=new R.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
 renderer.setSize(W,H);
 renderer.outputEncoding=R.sRGBEncoding;
@@ -168,38 +171,38 @@ for(var i=-24;i<24;i++){
   d.position.set(i*12,0.02,0);ground.add(d);
 }
 function wheel(x,z){
-  var w=new R.Mesh(new R.CylinderGeometry(1.05,1.05,0.7,16),
+  var w=new R.Mesh(new R.CylinderGeometry(0.82,0.82,0.55,16),
     new R.MeshStandardMaterial({color:0x101319,roughness:0.9}));
-  w.rotation.x=Math.PI/2;w.position.set(x,1.05,z);w.castShadow=true;
+  w.rotation.x=Math.PI/2;w.position.set(x,0.82,z);w.castShadow=true;
   return w;
 }
 function makeTruck(){
   var g=new R.Group();
-  var chassis=new R.Mesh(new R.BoxGeometry(15,0.9,3.1),
+  var chassis=new R.Mesh(new R.BoxGeometry(14,0.8,2.7),
     new R.MeshStandardMaterial({color:0x1b2028,roughness:.7,metalness:.4}));
-  chassis.position.y=1.5;chassis.castShadow=true;g.add(chassis);
-  var box=new R.Mesh(new R.BoxGeometry(10.5,4.2,3.0),
+  chassis.position.y=1.25;chassis.castShadow=true;g.add(chassis);
+  var box=new R.Mesh(new R.BoxGeometry(10.0,3.4,2.6),
     new R.MeshStandardMaterial({color:0xd8dde6,roughness:.55,metalness:.25}));
-  box.position.set(-1.6,4.1,0);box.castShadow=true;g.add(box);
+  box.position.set(-1.8,3.3,0);box.castShadow=true;g.add(box);
   for(var i=0;i<6;i++){
-    var rib=new R.Mesh(new R.BoxGeometry(0.14,4.2,3.04),
+    var rib=new R.Mesh(new R.BoxGeometry(0.12,3.4,2.64),
       new R.MeshStandardMaterial({color:0xb9c0cc,roughness:.6,metalness:.3}));
-    rib.position.set(-6.2+i*1.85,4.1,0);g.add(rib);
+    rib.position.set(-6.2+i*1.75,3.3,0);g.add(rib);
   }
-  var cab=new R.Mesh(new R.BoxGeometry(4.4,3.4,3.0),
+  var cab=new R.Mesh(new R.BoxGeometry(4.2,2.8,2.6),
     new R.MeshStandardMaterial({color:0xe6ebf3,roughness:.4,metalness:.45}));
-  cab.position.set(5.6,3.2,0);cab.castShadow=true;g.add(cab);
-  var glass=new R.Mesh(new R.BoxGeometry(0.2,1.5,2.5),
+  cab.position.set(5.4,2.6,0);cab.castShadow=true;g.add(cab);
+  var glass=new R.Mesh(new R.BoxGeometry(0.16,1.2,2.2),
     new R.MeshStandardMaterial({color:0x121a26,roughness:.12,metalness:.9}));
-  glass.position.set(7.7,3.9,0);g.add(glass);
+  glass.position.set(7.5,3.2,0);g.add(glass);
   var bumper=new R.Mesh(new R.BoxGeometry(0.5,0.7,3.0),
     new R.MeshStandardMaterial({color:0x8d939c,roughness:.5,metalness:.7}));
-  bumper.position.set(8.0,1.5,0);g.add(bumper);
-  g.add(wheel(5.4,1.5),wheel(5.4,-1.5),wheel(-1.2,1.5),wheel(-1.2,-1.5),wheel(-4.6,1.5),wheel(-4.6,-1.5));
+  bumper.position.set(7.6,1.3,0);g.add(bumper);
+  g.add(wheel(5.2,1.3),wheel(5.2,-1.3),wheel(-1.4,1.3),wheel(-1.4,-1.3),wheel(-4.4,1.3),wheel(-4.4,-1.3));
   var lamp=new R.Mesh(new R.SphereGeometry(0.32,10,8),
     new R.MeshBasicMaterial({color:0xfff0c8}));
-  lamp.position.set(8.0,2.2,1.0);g.add(lamp);
-  var lamp2=lamp.clone();lamp2.position.z=-1.0;g.add(lamp2);
+  lamp.position.set(7.5,2.0,0.9);g.add(lamp);
+  var lamp2=lamp.clone();lamp2.position.z=-0.9;g.add(lamp2);
   return g;
 }
 var truck=makeTruck();truck.position.set(0,0,0);ground.add(truck);
@@ -303,7 +306,7 @@ function facadeTex(){
   return t;
 }
 var FTEX=facadeTex();
-var street=new R.Mesh(new R.PlaneGeometry(120,400),new R.MeshStandardMaterial({color:0x1b1f27,roughness:.95}));
+var street=new R.Mesh(new R.PlaneGeometry(120,400),new R.MeshStandardMaterial({color:0x101318,roughness:.96}));
 street.rotation.x=-Math.PI/2;street.receiveShadow=true;city.add(street);
 var kerbMat=new R.MeshStandardMaterial({color:0x3a4152,roughness:.9});
 [-9,9].forEach(function(x){
@@ -315,8 +318,10 @@ for(var li=-20;li<20;li++){
 }
 var buildings=[];
 function building(x,z,w,d,h,texRep){
-  var m=new R.MeshStandardMaterial({color:0x8d97a8,roughness:.85,metalness:.08,
-    map:FTEX,emissive:0xffffff,emissiveMap:FTEX,emissiveIntensity:0.55});
+  var t2=FTEX.clone();t2.needsUpdate=true;
+  t2.repeat.set(Math.max(1,Math.round(w/12)),Math.max(1,Math.round(h/14)));
+  var m=new R.MeshStandardMaterial({color:0x7c8798,roughness:.9,metalness:.06,
+    map:t2,emissive:0xffffff,emissiveMap:t2,emissiveIntensity:0.42});
   var b=new R.Mesh(new R.BoxGeometry(w,h,d),m);
   b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;
   b.userData={w:w,h:h,d:d};
@@ -375,25 +380,22 @@ function shot(t){
   /* returns scene to render and sets camera */
   if(t<2400){
     var u=clamp(t/2400,0,1);
-    beatSpace(0,ER*2.2,false);
-    /* camera settles over Egypt, looking along the ground */
-    camera.position.copy(b1Cam).lerp(b1Tgt,u*0.04);
-    camera.lookAt(b1Tgt);
-    /* aircraft crosses the frame */
     var up=EGY.clone();
     var east=new R.Vector3(0,1,0).cross(up).normalize();
     var north=up.clone().cross(east).normalize();
-    plane.position.copy(up).multiplyScalar(ER+3.6)
-      .add(north.clone().multiplyScalar(-14+u*34))
-      .add(east.clone().multiplyScalar(6+u*4));
-    plane.lookAt(plane.position.clone().add(north.clone().multiplyScalar(10)).add(up.clone().multiplyScalar(0.6)));
-    clouds.rotation.y+=0;
+    var pz=up.clone().multiplyScalar(ER+2.6).add(north.clone().multiplyScalar(-16+u*34)).add(east.clone().multiplyScalar(2));
+    plane.position.copy(pz);
+    var fwd=north.clone().multiplyScalar(1).add(up.clone().multiplyScalar(0.08));
+    plane.lookAt(pz.clone().add(fwd));
+    plane.rotateZ(Math.sin(t*0.0011)*0.16);
+    camera.position.copy(pz).add(north.clone().multiplyScalar(-13)).add(up.clone().multiplyScalar(2.6)).add(east.clone().multiplyScalar(3.4));
+    camera.lookAt(pz.clone().add(north.clone().multiplyScalar(26)).add(up.clone().multiplyScalar(-1.2)));
     return space;
   }
   if(t<4600){
     var u2=clamp((t-2400)/2200,0,1);
-    camera.position.set(-14+u2*10,4.2,16-u2*4);
-    camera.lookAt(truck.position.x+2,3.6,0);
+    camera.position.set(-16+u2*9,2.6,13-u2*3);
+    camera.lookAt(truck.position.x+1,2.6,0);
     truck.position.x=-10+u2*26;
     return ground;
   }
