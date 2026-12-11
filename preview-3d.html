@@ -531,11 +531,12 @@ if(frozen!==null){
 else{requestAnimationFrame(loop);}
 
 /* QA sweep: 100ms frames, luminance + emptiness + camera clearance */
-window.__sweep=function(){
+window.__sweep=function(from,to){
   var c=document.createElement('canvas');c.width=132;c.height=286;
   var x=c.getContext('2d');
   var out=[];
-  for(var t=0;t<=TOTAL;t+=200){
+  from=from||0;to=(to===undefined?TOTAL:to);
+  for(var t=from;t<=to;t+=200){
     renderAt(t);
     x.drawImage(renderer.domElement,0,0,132,286);
     var d=x.getImageData(0,0,132,286).data,sum=0,bright=0,n=0;
