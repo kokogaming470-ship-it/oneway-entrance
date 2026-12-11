@@ -211,14 +211,14 @@ var truck=makeTruck();truck.position.set(0,0,0);ground.add(truck);
 /* ---------------- SEA: container ship ---------------- */
 var sea=new R.Scene();
 sea.fog=new R.Fog(0x0a1a2c,180,900);
-sea.add(new R.HemisphereLight(0xa9c8ff,0x061020,0.62),new R.AmbientLight(0x1b2b44,0.5));
+sea.add(new R.HemisphereLight(0xbcd6ff,0x0a1a2c,1.15),new R.AmbientLight(0x2b4058,0.85));
 var ssun=new R.DirectionalLight(0xfff0d8,2.4);ssun.position.set(60,70,20);sea.add(ssun);
 
 var waterUni={uT:{value:0},uSun:{value:new R.Vector3(0.6,0.7,0.2)}};
 var water=new R.Mesh(new R.PlaneGeometry(1600,1600,120,120),new R.ShaderMaterial({
   uniforms:waterUni,
   vertexShader:'uniform float uT;varying vec3 vN;varying vec3 vP;void main(){vec3 p=position;float w=sin(p.x*0.055+uT*1.3)*0.75+sin(p.y*0.085-uT*1.05)*0.55+sin((p.x+p.y)*0.03+uT*0.65)*0.9;p.z+=w;float dx=0.055*cos(p.x*0.055+uT*1.3)*0.75+0.03*cos((p.x+p.y)*0.03+uT*0.65)*0.9;float dy=0.085*cos(p.y*0.085-uT*1.05)*0.55+0.03*cos((p.x+p.y)*0.03+uT*0.65)*0.9;vN=normalize(vec3(-dx,-dy,1.0));vP=(modelMatrix*vec4(p,1.0)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}',
-  fragmentShader:'uniform vec3 uSun;varying vec3 vN;varying vec3 vP;void main(){vec3 n=normalize(vN);vec3 v=normalize(cameraPosition-vP);vec3 l=normalize(uSun);float d=max(dot(n,l),0.0);vec3 col=mix(vec3(0.012,0.045,0.085),vec3(0.05,0.15,0.24),d*0.85);vec3 h=normalize(l+v);float s=pow(max(dot(n,h),0.0),80.0);col+=vec3(1.0,0.94,0.82)*s*1.5;float fr=pow(1.0-max(dot(n,v),0.0),3.0);col+=vec3(0.22,0.42,0.66)*fr*0.55;gl_FragColor=vec4(col,1.0);}'
+  fragmentShader:'uniform vec3 uSun;varying vec3 vN;varying vec3 vP;void main(){vec3 n=normalize(vN);vec3 v=normalize(cameraPosition-vP);vec3 l=normalize(uSun);float d=max(dot(n,l),0.0);vec3 col=mix(vec3(0.035,0.10,0.17),vec3(0.09,0.24,0.36),d*0.85);vec3 h=normalize(l+v);float s=pow(max(dot(n,h),0.0),80.0);col+=vec3(1.0,0.94,0.82)*s*1.5;float fr=pow(1.0-max(dot(n,v),0.0),3.0);col+=vec3(0.22,0.42,0.66)*fr*0.55;gl_FragColor=vec4(col,1.0);}'
 }));
 water.rotation.x=-Math.PI/2;sea.add(water);
 
@@ -405,7 +405,7 @@ function shot(t){
     waterUni.uT.value=t*0.001;
     ship.position.y=Math.sin(t*0.0016)*0.35;
     ship.rotation.z=Math.sin(t*0.0013)*0.012;
-    camera.position.set(96-u3*22,30-u3*6,150-u3*32);
+    camera.position.set(78-u3*18,24-u3*5,124-u3*26);
     camera.lookAt(0,9,0);
     wakeA.material.opacity=0.5+0.1*Math.sin(t*0.004);
     return sea;
