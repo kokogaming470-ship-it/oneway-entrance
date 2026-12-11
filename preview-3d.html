@@ -56,7 +56,7 @@ renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
 renderer.setSize(W,H);
 renderer.outputEncoding=R.sRGBEncoding;
 renderer.toneMapping=R.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.08;
+renderer.toneMappingExposure=0.96;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=R.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
@@ -137,7 +137,7 @@ function makePlane(){
   var nose=new R.Mesh(new R.SphereGeometry(0.62,16,12),
     new R.MeshStandardMaterial({color:0xe8eef7,metalness:.6,roughness:.3}));
   nose.position.x=4.75;g.add(nose);
-  var wing=new R.Mesh(new R.BoxGeometry(2.4,0.14,12),
+  var wing=new R.Mesh(new R.BoxGeometry(1.5,0.1,10),
     new R.MeshStandardMaterial({color:0xd8dee8,metalness:.55,roughness:.42}));
   wing.position.x=-0.6;g.add(wing);
   var tail=new R.Mesh(new R.BoxGeometry(1.0,3.0,0.16),
@@ -153,7 +153,7 @@ function makePlane(){
   return g;
 }
 var plane=makePlane();
-plane.scale.setScalar(0.9);
+plane.scale.setScalar(0.62);
 space.add(plane);
 
 /* ---------------- GROUND: truck on the road ---------------- */
@@ -161,10 +161,10 @@ var ground=new R.Scene();
 ground.fog=new R.Fog(0x0a1424,60,320);
 var gsun=sun.clone();gsun.position.set(40,60,30);ground.add(gsun,new R.HemisphereLight(0x9dc4ff,0x0a1424,0.5),new R.AmbientLight(0x223355,0.45));
 
-var roadMat=new R.MeshStandardMaterial({color:0x22262d,roughness:0.92,metalness:0.05});
+var roadMat=new R.MeshStandardMaterial({color:0x171b21,roughness:0.94,metalness:0.05});
 var road=new R.Mesh(new R.PlaneGeometry(900,26),roadMat);
 road.rotation.x=-Math.PI/2;road.receiveShadow=true;ground.add(road);
-var verge=new R.Mesh(new R.PlaneGeometry(900,400),new R.MeshStandardMaterial({color:0x1a2230,roughness:1}));
+var verge=new R.Mesh(new R.PlaneGeometry(900,400),new R.MeshStandardMaterial({color:0x0e1420,roughness:1}));
 verge.rotation.x=-Math.PI/2;verge.position.y=-0.02;ground.add(verge);
 var dashMat=new R.MeshStandardMaterial({color:0xb9a165,roughness:0.8,emissive:0x2a2210});
 for(var i=-24;i<24;i++){
@@ -389,14 +389,14 @@ function shot(t){
     var fwd=north.clone().multiplyScalar(1).add(up.clone().multiplyScalar(0.08));
     plane.lookAt(pz.clone().add(fwd));
     plane.rotateZ(Math.sin(t*0.0011)*0.16);
-    camera.position.copy(pz).add(north.clone().multiplyScalar(-13)).add(up.clone().multiplyScalar(2.6)).add(east.clone().multiplyScalar(3.4));
-    camera.lookAt(pz.clone().add(north.clone().multiplyScalar(26)).add(up.clone().multiplyScalar(-1.2)));
+    camera.position.copy(pz).add(north.clone().multiplyScalar(-20)).add(up.clone().multiplyScalar(2.6)).add(east.clone().multiplyScalar(3.4));
+    camera.lookAt(pz.clone().add(north.clone().multiplyScalar(30)).add(up.clone().multiplyScalar(-1.2)));
     return space;
   }
   if(t<4600){
     var u2=clamp((t-2400)/2200,0,1);
-    camera.position.set(-18+u2*9,3.4,19-u2*4);
-    camera.lookAt(truck.position.x+1,2.7,0);
+    camera.position.set(-22+u2*10,4.6,26-u2*6);
+    camera.lookAt(truck.position.x+1,2.6,0);
     truck.position.x=-10+u2*26;
     return ground;
   }
@@ -405,14 +405,14 @@ function shot(t){
     waterUni.uT.value=t*0.001;
     ship.position.y=Math.sin(t*0.0016)*0.35;
     ship.rotation.z=Math.sin(t*0.0013)*0.012;
-    camera.position.set(58-u3*14,20-u3*3,86-u3*20);
-    camera.lookAt(0,6,0);
+    camera.position.set(96-u3*22,30-u3*6,150-u3*32);
+    camera.lookAt(0,9,0);
     wakeA.material.opacity=0.5+0.1*Math.sin(t*0.004);
     return sea;
   }
   if(t<9400){
     var u4=clamp((t-7000)/2400,0,1);
-    beatSpace(0,ER*2.35,false);
+    beatSpace(0,ER*3.6,false);
     camera.position.copy(camPos);
     camera.lookAt(0,0,0);
     clouds.rotation.y=t*0.000018;
@@ -421,7 +421,7 @@ function shot(t){
   }
   if(t<10800){
     var u5=clamp((t-9400)/1400,0,1);
-    beatSpace(smooth(u5),ER*2.35,true);
+    beatSpace(smooth(u5),ER*3.6,true);
     camera.position.copy(camPos);
     camera.lookAt(camTgt);
     clouds.rotation.y=t*0.000018;
