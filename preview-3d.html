@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1b33">
+<title>ONE WAY SHIPPING</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:#08111f;overflow:hidden;color:#f4f6fb;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+  canvas{position:fixed;inset:0;display:block}
+  #brand{position:fixed;top:16px;right:16px;text-align:right;z-index:4;pointer-events:none;
+    text-shadow:0 1px 8px rgba(0,0,0,.7)}
+  #brand b{display:block;font-size:12px;letter-spacing:.2em;color:#e2c273}
+  #brand span{display:block;font-size:9px;letter-spacing:.13em;opacity:.72;margin-top:3px}
+  #skip{position:fixed;top:14px;left:14px;z-index:6;background:rgba(255,255,255,.07);
+    border:1px solid rgba(226,194,115,.5);color:#e2c273;font-size:12px;padding:7px 13px;
+    border-radius:999px;font-family:inherit}
+  #card{position:fixed;left:50%;bottom:8%;transform:translate(-50%,16px);width:min(88%,342px);
+    background:rgba(8,16,30,.88);border:1px solid rgba(226,194,115,.55);border-radius:16px;
+    padding:15px 16px;text-align:center;opacity:0;z-index:5;transition:opacity .55s,transform .55s;
+    backdrop-filter:blur(8px)}
+  #card.on{opacity:1;transform:translate(-50%,0)}
+  #card .pin{width:9px;height:9px;border-radius:50%;background:#e2c273;margin:0 auto 9px;
+    box-shadow:0 0 12px 3px rgba(226,194,115,.6)}
+  #card .st{color:#e2c273;font-size:10px;letter-spacing:.26em;margin-bottom:7px}
+  #card .ad{font-size:17px;font-weight:700;margin-bottom:5px}
+  #card .sub{font-size:11.5px;opacity:.72;line-height:1.5}
+  #cred{position:fixed;left:12px;bottom:8px;font-size:8px;letter-spacing:.06em;opacity:.35;z-index:4}
+</style>
+</head>
+<body>
+<div id="brand"><b>ONE WAY</b><span>POWERED BY MALEK MOHAMMED</span><span>MOHAMMED HAMED &middot; CEO</span></div>
+<button id="skip" type="button">تخطي</button>
+<div id="card">
+  <div class="pin"></div>
+  <div class="st">ONE WAY SHIPPING</div>
+  <div class="ad">20 شارع محمود غنيم</div>
+  <div class="sub">الحي السادس، مدينة نصر، القاهرة</div>
+</div>
+<div id="cred">Earth imagery: NASA Blue Marble</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.137.5/build/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var R=THREE;
+var card=document.getElementById('card'),skipBtn=document.getElementById('skip');
+var W=window.innerWidth,H=window.innerHeight;
+
+var renderer=new R.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+renderer.setSize(W,H);
+renderer.outputEncoding=R.sRGBEncoding;
+renderer.toneMapping=R.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.08;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=R.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+var camera=new R.PerspectiveCamera(46,W/H,0.5,9000);
+
+var sun=new R.DirectionalLight(0xfff2dc,3.1);
+sun.position.set(60,90,40);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.near=1;sun.shadow.camera.far=400;
+sun.shadow.camera.left=-120;sun.shadow.camera.right=120;
+sun.shadow.camera.top=120;sun.shadow.camera.bottom=-120;
+var fill=new R.HemisphereLight(0x9dc4ff,0x0a1424,0.55);
+var amb=new R.AmbientLight(0x223355,0.5);
+
+var TX='https://cdn.jsdelivr.net/gh/';
+var L=new R.TextureLoader();
+function tex(u,srgb){
+  var t=L.load(u);
+  if(srgb)t.encoding=R.sRGBEncoding;
+  t.anisotropy=4;
+  return t;
+}
+var T_EARTH='https://cdn.jsdelivr.net/gh/turban/webgl-earth@master/images/2_no_clouds_4k.jpg';
+var T_WATER=TX+'vasturiano/three-globe@master/example/img/earth-water.png';
+var T_BUMP=TX+'vasturiano/three-globe@master/example/img/earth-topology.png';
+var T_CLOUD=TX+'mrdoob/three.js@r137/examples/textures/planets/earth_clouds_1024.png';
+
+/* ---------------- SPACE: earth + aircraft ---------------- */
+var space=new R.Scene();
+space.add(sun,fill,amb);
+space.fog=new R.FogExp2(0x05080f,0.00018);
+
+var ER=100;
+var earthMat=new R.MeshPhongMaterial({shininess:14,specular:new R.Color(0x2a3d55)});
+earthMat.map=tex(T_EARTH,true);
+earthMat.specularMap=tex(T_WATER);
+earthMat.bumpMap=tex(T_BUMP);
+earthMat.bumpScale=0.6;
+var earth=new R.Mesh(new R.SphereGeometry(ER,96,96),earthMat);
+space.add(earth);
+
+var clouds=new R.Mesh(new R.SphereGeometry(ER*1.004,64,64),
+  new R.MeshLambertMaterial({map:tex(T_CLOUD,true),transparent:true,opacity:0.42,depthWrite:false}));
+space.add(clouds);
+
+var atmo=new R.Mesh(new R.SphereGeometry(ER*1.06,64,64),new R.ShaderMaterial({
+  transparent:true,side:R.BackSide,blending:R.AdditiveBlending,depthWrite:false,
+  vertexShader:'varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:'varying vec3 vN;void main(){float i=pow(0.72-dot(vN,vec3(0.0,0.0,1.0)),2.4);gl_FragColor=vec4(0.32,0.56,0.95,1.0)*i;}'
+}));
+space.add(atmo);
+
+var stars=(function(){
+  var g=new R.BufferGeometry(),n=1400,p=new Float32Array(n*3);
+  for(var i=0;i<n;i++){
+    var v=new R.Vector3(Math.random()*2-1,Math.random()*2-1,Math.random()*2-1).normalize().multiplyScalar(2600+Math.random()*900);
+    p[i*3]=v.x;p[i*3+1]=v.y;p[i*3+2]=v.z;
+  }
+  g.setAttribute('position',new R.BufferAttribute(p,3));
+  return new R.Points(g,new R.PointsMaterial({color:0xbcd2ff,size:2.4,sizeAttenuation:false,transparent:true,opacity:.85}));
+})();
+space.add(stars);
+
+function latLon(lat,lon,r){
+  var phi=(90-lat)*Math.PI/180, th=(lon+180)*Math.PI/180;
+  return new R.Vector3(-r*Math.sin(phi)*Math.cos(th), r*Math.cos(phi), r*Math.sin(phi)*Math.sin(th));
+}
+var EGYPT=latLon(30.06,31.35,ER);
+
+function makePlane(){
+  var g=new R.Group();
+  var body=new R.Mesh(new R.CylinderGeometry(0.5,0.62,7,16),
+    new R.MeshStandardMaterial({color:0xe8eef7,metalness:.65,roughness:.34}));
+  body.rotation.z=Math.PI/2;g.add(body);
+  var nose=new R.Mesh(new R.SphereGeometry(0.62,16,12),
+    new R.MeshStandardMaterial({color:0xe8eef7,metalness:.6,roughness:.3}));
+  nose.position.x=3.5;g.add(nose);
+  var wing=new R.Mesh(new R.BoxGeometry(1.6,0.16,11),
+    new R.MeshStandardMaterial({color:0xd8dee8,metalness:.55,roughness:.42}));
+  wing.position.x=0.4;g.add(wing);
+  var tail=new R.Mesh(new R.BoxGeometry(1.0,3.0,0.16),
+    new R.MeshStandardMaterial({color:0xd8dee8,metalness:.5,roughness:.45}));
+  tail.position.set(-3.1,1.4,0);g.add(tail);
+  var fin=new R.Mesh(new R.BoxGeometry(1.2,0.14,3.2),
+    new R.MeshStandardMaterial({color:0xd8dee8,metalness:.5,roughness:.45}));
+  fin.position.set(-3.1,0,0);g.add(fin);
+  var eng=new R.Mesh(new R.CylinderGeometry(0.42,0.42,1.5,12),
+    new R.MeshStandardMaterial({color:0x9aa6b6,metalness:.8,roughness:.3}));
+  eng.rotation.z=Math.PI/2;eng.position.set(0.9,-0.9,2.4);g.add(eng);
+  var eng2=eng.clone();eng2.position.z=-2.4;g.add(eng2);
+  return g;
+}
+var plane=makePlane();
+plane.scale.setScalar(0.9);
+space.add(plane);
+
+/* ---------------- GROUND: truck on the road ---------------- */
+var ground=new R.Scene();
+ground.fog=new R.Fog(0x0a1424,60,320);
+var gsun=sun.clone();gsun.position.set(40,60,30);ground.add(gsun,new R.HemisphereLight(0x9dc4ff,0x0a1424,0.5),new R.AmbientLight(0x223355,0.45));
+
+var roadMat=new R.MeshStandardMaterial({color:0x22262d,roughness:0.92,metalness:0.05});
+var road=new R.Mesh(new R.PlaneGeometry(900,26),roadMat);
+road.rotation.x=-Math.PI/2;road.receiveShadow=true;ground.add(road);
+var verge=new R.Mesh(new R.PlaneGeometry(900,400),new R.MeshStandardMaterial({color:0x1a2230,roughness:1}));
+verge.rotation.x=-Math.PI/2;verge.position.y=-0.02;ground.add(verge);
+var dashMat=new R.MeshStandardMaterial({color:0xb9a165,roughness:0.8,emissive:0x2a2210});
+for(var i=-24;i<24;i++){
+  var d=new R.Mesh(new R.BoxGeometry(4,0.06,0.5),dashMat);
+  d.position.set(i*12,0.02,0);ground.add(d);
+}
+function wheel(x,z){
+  var w=new R.Mesh(new R.CylinderGeometry(1.05,1.05,0.7,16),
+    new R.MeshStandardMaterial({color:0x101319,roughness:0.9}));
+  w.rotation.x=Math.PI/2;w.position.set(x,1.05,z);w.castShadow=true;
+  return w;
+}
+function makeTruck(){
+  var g=new R.Group();
+  var chassis=new R.Mesh(new R.BoxGeometry(15,0.9,3.1),
+    new R.MeshStandardMaterial({color:0x1b2028,roughness:.7,metalness:.4}));
+  chassis.position.y=1.5;chassis.castShadow=true;g.add(chassis);
+  var box=new R.Mesh(new R.BoxGeometry(10.5,4.2,3.0),
+    new R.MeshStandardMaterial({color:0xd8dde6,roughness:.55,metalness:.25}));
+  box.position.set(-1.6,4.1,0);box.castShadow=true;g.add(box);
+  for(var i=0;i<6;i++){
+    var rib=new R.Mesh(new R.BoxGeometry(0.14,4.2,3.04),
+      new R.MeshStandardMaterial({color:0xb9c0cc,roughness:.6,metalness:.3}));
+    rib.position.set(-6.2+i*1.85,4.1,0);g.add(rib);
+  }
+  var cab=new R.Mesh(new R.BoxGeometry(4.4,3.4,3.0),
+    new R.MeshStandardMaterial({color:0xe6ebf3,roughness:.4,metalness:.45}));
+  cab.position.set(5.6,3.2,0);cab.castShadow=true;g.add(cab);
+  var glass=new R.Mesh(new R.BoxGeometry(0.2,1.5,2.5),
+    new R.MeshStandardMaterial({color:0x121a26,roughness:.12,metalness:.9}));
+  glass.position.set(7.7,3.9,0);g.add(glass);
+  var bumper=new R.Mesh(new R.BoxGeometry(0.5,0.7,3.0),
+    new R.MeshStandardMaterial({color:0x8d939c,roughness:.5,metalness:.7}));
+  bumper.position.set(8.0,1.5,0);g.add(bumper);
+  g.add(wheel(5.4,1.5),wheel(5.4,-1.5),wheel(-1.2,1.5),wheel(-1.2,-1.5),wheel(-4.6,1.5),wheel(-4.6,-1.5));
+  var lamp=new R.Mesh(new R.SphereGeometry(0.32,10,8),
+    new R.MeshBasicMaterial({color:0xfff0c8}));
+  lamp.position.set(8.0,2.2,1.0);g.add(lamp);
+  var lamp2=lamp.clone();lamp2.position.z=-1.0;g.add(lamp2);
+  return g;
+}
+var truck=makeTruck();truck.position.set(0,0,0);ground.add(truck);
+
+/* ---------------- SEA: container ship ---------------- */
+var sea=new R.Scene();
+sea.fog=new R.Fog(0x0a1a2c,180,900);
+sea.add(new R.HemisphereLight(0xa9c8ff,0x061020,0.62),new R.AmbientLight(0x1b2b44,0.5));
+var ssun=new R.DirectionalLight(0xfff0d8,2.4);ssun.position.set(60,70,20);sea.add(ssun);
+
+var waterUni={uT:{value:0},uSun:{value:new R.Vector3(0.6,0.7,0.2)}};
+var water=new R.Mesh(new R.PlaneGeometry(1600,1600,120,120),new R.ShaderMaterial({
+  uniforms:waterUni,
+  vertexShader:'uniform float uT;varying vec3 vN;varying vec3 vP;void main(){vec3 p=position;float w=sin(p.x*0.055+uT*1.3)*0.75+sin(p.y*0.085-uT*1.05)*0.55+sin((p.x+p.y)*0.03+uT*0.65)*0.9;p.z+=w;float dx=0.055*cos(p.x*0.055+uT*1.3)*0.75+0.03*cos((p.x+p.y)*0.03+uT*0.65)*0.9;float dy=0.085*cos(p.y*0.085-uT*1.05)*0.55+0.03*cos((p.x+p.y)*0.03+uT*0.65)*0.9;vN=normalize(vec3(-dx,-dy,1.0));vP=(modelMatrix*vec4(p,1.0)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}',
+  fragmentShader:'uniform vec3 uSun;varying vec3 vN;varying vec3 vP;void main(){vec3 n=normalize(vN);vec3 v=normalize(cameraPosition-vP);vec3 l=normalize(uSun);float d=max(dot(n,l),0.0);vec3 col=mix(vec3(0.012,0.045,0.085),vec3(0.05,0.15,0.24),d*0.85);vec3 h=normalize(l+v);float s=pow(max(dot(n,h),0.0),80.0);col+=vec3(1.0,0.94,0.82)*s*1.5;float fr=pow(1.0-max(dot(n,v),0.0),3.0);col+=vec3(0.22,0.42,0.66)*fr*0.55;gl_FragColor=vec4(col,1.0);}'
+}));
+water.rotation.x=-Math.PI/2;sea.add(water);
+
+function makeShip(){
+  var g=new R.Group();
+  var s=new R.Shape();
+  s.moveTo(-32,4.2);s.lineTo(30,4.2);s.lineTo(33,2.2);s.lineTo(28,-4.4);
+  s.lineTo(-29,-4.4);s.lineTo(-32,1.6);s.lineTo(-32,4.2);
+  var hullGeo=new R.ExtrudeGeometry(s,{depth:13,bevelEnabled:false});
+  hullGeo.translate(0,0,-6.5);
+  var hull=new R.Mesh(hullGeo,new R.MeshStandardMaterial({color:0x123049,roughness:.72,metalness:.35}));
+  hull.castShadow=true;g.add(hull);
+  var deck=new R.Mesh(new R.BoxGeometry(60,0.5,12.6),
+    new R.MeshStandardMaterial({color:0x2a3b4d,roughness:.85}));
+  deck.position.y=4.2;g.add(deck);
+  var red=new R.Mesh(new R.BoxGeometry(60,1.1,13.05),
+    new R.MeshStandardMaterial({color:0x7a2b24,roughness:.7}));
+  red.position.y=-2.6;g.add(red);
+  var sup=new R.Mesh(new R.BoxGeometry(9,9,11),
+    new R.MeshStandardMaterial({color:0xe8edf5,roughness:.5,metalness:.2}));
+  sup.position.set(-25,9.5,0);sup.castShadow=true;g.add(sup);
+  var bridge=new R.Mesh(new R.BoxGeometry(1.2,2.4,11.2),
+    new R.MeshStandardMaterial({color:0x101b28,roughness:.15,metalness:.85}));
+  bridge.position.set(-20.4,12.4,0);g.add(bridge);
+  var funnel=new R.Mesh(new R.BoxGeometry(3.4,4.2,3.4),
+    new R.MeshStandardMaterial({color:0x1d2a3a,roughness:.6}));
+  funnel.position.set(-29,13,0);g.add(funnel);
+  var mast=new R.Mesh(new R.CylinderGeometry(0.18,0.18,9,8),
+    new R.MeshStandardMaterial({color:0xb8c2cf,metalness:.7,roughness:.4}));
+  mast.position.set(24,9,0);g.add(mast);
+  var cols=[0xb4472f,0x2f5f8f,0x9aa4b1,0xc9a24a,0x3f7a63];
+  var ci=0;
+  for(var i=0;i<7;i++)for(var j=0;j<2;j++)for(var k=0;k<3;k++){
+    var c=new R.Mesh(new R.BoxGeometry(3.0,2.5,2.5),
+      new R.MeshStandardMaterial({color:cols[ci++%cols.length],roughness:.78,metalness:.25}));
+    c.position.set(-14+i*3.3,6.0+j*2.6,-3.6+k*3.0);c.castShadow=true;g.add(c);
+  }
+  for(var m=0;m<3;m++)for(var n2=0;n2<2;n2++){
+    var c2=new R.Mesh(new R.BoxGeometry(3.0,2.5,2.5),
+      new R.MeshStandardMaterial({color:cols[(m+n2)%cols.length],roughness:.78,metalness:.25}));
+    c2.position.set(9+m*3.3,6.0+n2*2.6,2.2);g.add(c2);
+  }
+  return g;
+}
+var ship=makeShip();sea.add(ship);
+
+function foamTex(){
+  var c=document.createElement('canvas');c.width=c.height=128;
+  var x=c.getContext('2d');
+  var gr=x.createRadialGradient(64,64,4,64,64,62);
+  gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(.55,'rgba(255,255,255,.22)');
+  gr.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=gr;x.fillRect(0,0,128,128);
+  return new R.CanvasTexture(c);
+}
+var FT=foamTex();
+function wake(x,y,z,sx,sz,op){
+  var m=new R.Mesh(new R.PlaneGeometry(30,14),
+    new R.MeshBasicMaterial({map:FT,transparent:true,opacity:op,depthWrite:false,blending:R.AdditiveBlending}));
+  m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.scale.set(sx,sz,1);sea.add(m);
+  return m;
+}
+var wakeA=wake(-40,0.35,0,1.5,1.1,.55),wakeB=wake(-46,0.35,5,1.1,.8,.4),wakeC=wake(-46,0.35,-5,1.1,.8,.4);
+var bowFoam=wake(30,0.35,0,.7,.55,.5);
+
+/* ---------------- CITY: street + the window that lights up ---------------- */
+var city=new R.Scene();
+city.fog=new R.Fog(0x0b1526,40,260);
+city.add(new R.HemisphereLight(0x9ec0ff,0x0a1424,0.55),new R.AmbientLight(0x223355,0.5));
+var csun=new R.DirectionalLight(0xffe9c4,2.6);csun.position.set(-40,70,50);csun.castShadow=true;
+csun.shadow.mapSize.set(1024,1024);
+csun.shadow.camera.left=-70;csun.shadow.camera.right=70;csun.shadow.camera.top=70;csun.shadow.camera.bottom=-70;
+csun.shadow.camera.far=260;
+city.add(csun);
+
+function facadeTex(){
+  var c=document.createElement('canvas');c.width=c.height=256;
+  var x=c.getContext('2d');
+  x.fillStyle='#26303d';x.fillRect(0,0,256,256);
+  for(var j=0;j<8;j++)for(var i=0;i<6;i++){
+    var lit=Math.random()<0.28;
+    x.fillStyle=lit?'rgba(255,226,160,'+(0.5+Math.random()*0.5)+')':'rgba(14,22,32,0.9)';
+    x.fillRect(12+i*40,10+j*31,26,20);
+  }
+  var t=new R.CanvasTexture(c);t.wrapS=t.wrapT=R.RepeatWrapping;t.encoding=R.sRGBEncoding;
+  return t;
+}
+var FTEX=facadeTex();
+var street=new R.Mesh(new R.PlaneGeometry(120,400),new R.MeshStandardMaterial({color:0x1b1f27,roughness:.95}));
+street.rotation.x=-Math.PI/2;street.receiveShadow=true;city.add(street);
+var kerbMat=new R.MeshStandardMaterial({color:0x3a4152,roughness:.9});
+[-9,9].forEach(function(x){
+  var k=new R.Mesh(new R.BoxGeometry(2,0.5,400),kerbMat);k.position.set(x,0.25,0);city.add(k);
+});
+var lineMat=new R.MeshStandardMaterial({color:0xd9c98a,roughness:.8,emissive:0x2a2410});
+for(var li=-20;li<20;li++){
+  var l=new R.Mesh(new R.BoxGeometry(0.35,0.05,5),lineMat);l.position.set(0,0.03,li*10);city.add(l);
+}
+var buildings=[];
+function building(x,z,w,d,h,texRep){
+  var m=new R.MeshStandardMaterial({color:0x8d97a8,roughness:.85,metalness:.08,
+    map:FTEX,emissive:0xffffff,emissiveMap:FTEX,emissiveIntensity:0.55});
+  var b=new R.Mesh(new R.BoxGeometry(w,h,d),m);
+  b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;
+  b.userData={w:w,h:h,d:d};
+  city.add(b);buildings.push(b);
+  return b;
+}
+for(var zi=0;zi<14;zi++){
+  var zz=-140+zi*22;
+  var h1=26+Math.random()*34,h2=26+Math.random()*34;
+  building(-26,zz,26,18,h1);
+  building(26,zz,26,18,h2);
+}
+var target=building(15,-6,20,16,30);
+var litWin=new R.Mesh(new R.PlaneGeometry(3.2,2.6),
+  new R.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0}));
+litWin.position.set(5.02,9.5,-6);
+litWin.rotation.y=-Math.PI/2;
+city.add(litWin);
+var pinLight=new R.PointLight(0xffd08a,0,26);
+pinLight.position.set(7.0,12.5,-6);city.add(pinLight);
+
+/* ---------------- DIRECTOR ---------------- */
+var TOTAL=15400;
+var EGY=EGYPT.clone().normalize();
+var camPos=new R.Vector3(),camTgt=new R.Vector3();
+var tmp=new R.Vector3(),tmp2=new R.Vector3();
+
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function smooth(u){return u*u*(3-2*u);}
+
+/* beat 1: aircraft over Egypt, running out */
+var b1Cam=new R.Vector3(),b1Tgt=new R.Vector3();
+(function(){
+  var up=EGY.clone();
+  var east=new R.Vector3(0,1,0).cross(up).normalize();
+  var north=up.clone().cross(east).normalize();
+  b1Cam.copy(up).multiplyScalar(ER+5.2).add(east.clone().multiplyScalar(-6)).add(north.clone().multiplyScalar(-4));
+  b1Tgt.copy(up).multiplyScalar(ER+4.4).add(north.clone().multiplyScalar(26)).add(east.clone().multiplyScalar(6));
+})();
+
+function beatSpace(u,globeDist,zoom){
+  var up=EGY.clone();
+  var east=new R.Vector3(0,1,0).cross(up).normalize();
+  var north=up.clone().cross(east).normalize();
+  if(zoom){
+    var d=globeDist+(ER*1.03-globeDist)*Math.pow(u,2.1);
+    camPos.copy(up).multiplyScalar(d).add(east.clone().multiplyScalar(6*(1-u))).add(north.clone().multiplyScalar(4*(1-u)));
+    camTgt.copy(up).multiplyScalar(ER);
+  }else{
+    camPos.copy(up).multiplyScalar(globeDist).add(east.clone().multiplyScalar(8)).add(north.clone().multiplyScalar(-6));
+    camTgt.set(0,0,0);
+  }
+}
+
+function shot(t){
+  /* returns scene to render and sets camera */
+  if(t<2400){
+    var u=clamp(t/2400,0,1);
+    beatSpace(0,ER*2.2,false);
+    /* camera settles over Egypt, looking along the ground */
+    camera.position.copy(b1Cam).lerp(b1Tgt,u*0.04);
+    camera.lookAt(b1Tgt);
+    /* aircraft crosses the frame */
+    var up=EGY.clone();
+    var east=new R.Vector3(0,1,0).cross(up).normalize();
+    var north=up.clone().cross(east).normalize();
+    plane.position.copy(up).multiplyScalar(ER+3.6)
+      .add(north.clone().multiplyScalar(-14+u*34))
+      .add(east.clone().multiplyScalar(6+u*4));
+    plane.lookAt(plane.position.clone().add(north.clone().multiplyScalar(10)).add(up.clone().multiplyScalar(0.6)));
+    clouds.rotation.y+=0;
+    return space;
+  }
+  if(t<4600){
+    var u2=clamp((t-2400)/2200,0,1);
+    camera.position.set(-14+u2*10,4.2,16-u2*4);
+    camera.lookAt(truck.position.x+2,3.6,0);
+    truck.position.x=-10+u2*26;
+    return ground;
+  }
+  if(t<7000){
+    var u3=clamp((t-4600)/2400,0,1);
+    waterUni.uT.value=t*0.001;
+    ship.position.y=Math.sin(t*0.0016)*0.35;
+    ship.rotation.z=Math.sin(t*0.0013)*0.012;
+    camera.position.set(58-u3*14,20-u3*3,86-u3*20);
+    camera.lookAt(0,6,0);
+    wakeA.material.opacity=0.5+0.1*Math.sin(t*0.004);
+    return sea;
+  }
+  if(t<9400){
+    var u4=clamp((t-7000)/2400,0,1);
+    beatSpace(0,ER*2.35,false);
+    camera.position.copy(camPos);
+    camera.lookAt(0,0,0);
+    clouds.rotation.y=t*0.000018;
+    earth.rotation.y=t*0.000012;
+    return space;
+  }
+  if(t<10800){
+    var u5=clamp((t-9400)/1400,0,1);
+    beatSpace(smooth(u5),ER*2.35,true);
+    camera.position.copy(camPos);
+    camera.lookAt(camTgt);
+    clouds.rotation.y=t*0.000018;
+    return space;
+  }
+  var u6=clamp((t-10800)/(TOTAL-10800),0,1);
+  var lit=clamp((t-13200)/1200,0,1);
+  camera.position.set(-2.5+u6*1.5,7.5-u6*1.2,34-u6*10);
+  camera.lookAt(4,8.5,0);
+  litWin.material.opacity=lit;
+  pinLight.intensity=lit*3.2;
+  target.material.emissiveIntensity=0.55+lit*0.25;
+  return city;
+}
+
+function renderAt(t){
+  t=clamp(t,0,TOTAL);
+  var sc=shot(t);
+  if(t>13200)card.classList.add('on');
+  renderer.render(sc,camera);
+}
+
+/* camera clearance: distance from camera to each beat's solid geometry */
+var SOLIDS=[
+  {c:new R.Vector3(0,0,0),r:ER*1.06},
+  {c:new R.Vector3(0,3,0),r:9},
+  {c:new R.Vector3(0,6,0),r:40},
+  {c:new R.Vector3(15,15,-6),r:20}
+];
+function clearanceOk(t){
+  var sc=shot(t);
+  var p=camera.position;
+  if(sc===space){return p.length()>ER*1.02;}
+  if(sc===ground){return p.y>2.2 && p.distanceTo(new R.Vector3(truck.position.x,3,0))>9;}
+  if(sc===sea){return p.distanceTo(new R.Vector3(0,6,0))>48;}
+  for(var i=0;i<buildings.length;i++){
+    var b=buildings[i],u=b.userData;
+    var dx=Math.abs(p.x-b.position.x)-u.w/2, dy=Math.abs(p.y-b.position.y)-u.h/2, dz=Math.abs(p.z-b.position.z)-u.d/2;
+    if(dx<0.6&&dy<0.6&&dz<0.6)return false;
+  }
+  return p.y>2.2;
+}
+
+/* ---------------- playback ---------------- */
+var frozen=null,q=/[?&]t=(\d+)/.exec(location.search);
+if(q)frozen=parseInt(q[1],10);
+function resize(){
+  W=window.innerWidth;H=window.innerHeight;
+  renderer.setSize(W,H);camera.aspect=W/H;camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',function(){resize();if(frozen!==null)renderAt(frozen);});
+skipBtn.addEventListener('click',function(){card.classList.add('on');renderAt(TOTAL);running=false;});
+
+var running=true,t0=null;
+function loop(ts){
+  if(!running)return;
+  if(t0===null)t0=ts;
+  var t=ts-t0;
+  try{renderAt(t);}catch(e){card.classList.add('on');running=false;}
+  if(t<TOTAL+1200)requestAnimationFrame(loop);else running=false;
+}
+if(frozen!==null){renderAt(frozen);skipBtn.style.display='none';}
+else{requestAnimationFrame(loop);}
+
+/* QA sweep: 100ms frames, luminance + emptiness + camera clearance */
+window.__sweep=function(){
+  var c=document.createElement('canvas');c.width=196;c.height=424;
+  var x=c.getContext('2d');
+  var out=[];
+  for(var t=0;t<=TOTAL;t+=100){
+    renderAt(t);
+    x.drawImage(renderer.domElement,0,0,196,424);
+    var d=x.getImageData(0,0,196,424).data,sum=0,bright=0,n=0;
+    for(var p=0;p<d.length;p+=4){
+      var l=0.2126*d[p]+0.7152*d[p+1]+0.0722*d[p+2];
+      sum+=l;if(l>55)bright++;n++;
+    }
+    out.push([t,Math.round(sum/n),Math.round(1000*bright/n)/10,clearanceOk(t)?1:0]);
+  }
+  return out;
+};
+})();
+</script>
+</body>
+</html>
