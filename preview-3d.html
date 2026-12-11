@@ -485,7 +485,11 @@ function loop(ts){
   try{renderAt(t);}catch(e){card.classList.add('on');running=false;}
   if(t<TOTAL+1200)requestAnimationFrame(loop);else running=false;
 }
-if(frozen!==null){renderAt(frozen);skipBtn.style.display='none';}
+if(frozen!==null){
+  skipBtn.style.display='none';
+  [0,250,700,1500,2600,4000].forEach(function(d){setTimeout(function(){renderAt(frozen);},d);});
+  renderAt(frozen);
+}
 else{requestAnimationFrame(loop);}
 
 /* QA sweep: 100ms frames, luminance + emptiness + camera clearance */
