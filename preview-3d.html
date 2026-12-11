@@ -291,10 +291,7 @@ function makeShip(){
   return g;
 }
 var ship=makeShip();sea.add(ship);
-var refl=ship.clone(true);
-refl.scale.y=-1;refl.position.y=-0.6;
-refl.traverse(function(o){if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=0.16;}});
-sea.add(refl);
+
 
 function foamTex(){
   var c=document.createElement('canvas');c.width=c.height=128;
@@ -372,9 +369,9 @@ for(var zi=0;zi<14;zi++){
   building(-26,zz,26,18,h1);
   building(26,zz,26,18,h2);
 }
-for(var sl=0;sl<5;sl++){
-  var lamp=new R.PointLight(0xffd9a0,1.5,60);
-  lamp.position.set(0,7,-60+sl*30);city.add(lamp);
+for(var sl=0;sl<2;sl++){
+  var lamp=new R.PointLight(0xffd9a0,1.2,80);
+  lamp.position.set(0,8,-20+sl*40);city.add(lamp);
 }
 var target=building(15,-6,20,16,30);
 var litWin=new R.Mesh(new R.PlaneGeometry(3.2,2.6),
